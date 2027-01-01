@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f7fb">
+<title>PrivyMark | Private PDF Watermarker</title>
+<meta name="application-name" content="PrivyMark">
+<meta name="description" content="Private, browser-based PDF watermarking with local document processing.">
+<style>
+:root{
+  --bg:#f4f7fb;--panel:#fff;--ink:#172235;--muted:#65748b;--line:#e2e8f0;
+  --blue:#2457d6;--blue2:#163fa8;--green:#0f8b67;--shadow:0 12px 35px rgba(25,45,80,.08);
+}
+*{box-sizing:border-box}
+html{min-width:320px;background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+button,input,select{font:inherit}
+header{background:#fff;border-bottom:1px solid var(--line);padding:18px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px;letter-spacing:-.5px;min-width:0}
+.brand-name{white-space:nowrap}
+.logo{width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:linear-gradient(135deg,#275ce0,#13a887);color:#fff;display:grid;place-items:center;font-size:20px}
+.tag{font-size:12px;color:var(--green);background:#e8f7f1;border:1px solid #c9ebdf;border-radius:20px;padding:6px 10px;font-weight:700;white-space:nowrap}
+main{width:min(1240px,100%);margin:28px auto;padding:0 20px;display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);gap:22px;align-items:start}
+.panel{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.panelhead{padding:20px 22px;border-bottom:1px solid var(--line)}
+h1{font-size:21px;margin:0 0 5px;letter-spacing:-.5px}
+h2{font-size:15px;margin:0;font-weight:800}
+.sub{font-size:13px;color:var(--muted)}
+.controls{padding:20px 22px;display:grid;gap:18px}
+.field{display:grid;gap:8px;min-width:0}
+label{font-size:12px;font-weight:800;color:#526178;text-transform:uppercase;letter-spacing:.5px}
+input[type=text],select{width:100%;min-width:0;border:1px solid #d6deea;border-radius:10px;padding:11px 12px;font:inherit;color:var(--ink);background:#fff;outline:none}
+input[type=text]:focus,select:focus,input[type=range]:focus-visible,button:focus-visible,.upload:focus-visible{border-color:var(--blue);outline:3px solid #2457d633;outline-offset:2px}
+.rangehead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.value{font-size:12px;font-weight:800;color:var(--blue);background:#eef3ff;border-radius:7px;padding:4px 8px;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--blue);cursor:pointer}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;min-width:0}
+.btn{min-height:44px;border:0;border-radius:11px;padding:12px 15px;font:inherit;font-weight:800;cursor:pointer;transition:background .15s,transform .15s}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.primary{background:var(--blue);color:#fff}.primary:hover:not(:disabled){background:var(--blue2)}
+.secondary{background:#edf2fa;color:#26364f}.secondary:hover:not(:disabled){background:#e2eaf7}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.upload{display:block;width:auto;box-sizing:border-box;margin:20px 22px 0;border:1.5px dashed #b7c7e0;border-radius:14px;padding:20px 16px;text-align:center;background:#f8faff;cursor:pointer;line-height:1.5;overflow-wrap:anywhere;transition:border-color .15s,background .15s}
+.upload:hover,.upload.dragover{border-color:var(--blue);background:#f1f6ff}
+.upload span{display:block;line-height:1.2}.upload strong{display:block;margin:9px 0 5px;font-size:14px;letter-spacing:.2px}
+#file{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}
+.status{font-size:12px;color:var(--muted);padding:0 22px 18px;overflow-wrap:anywhere;min-height:32px}
+.status.error{color:#a52d2d}.status.success{color:var(--green)}
+.previewtop{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line);gap:12px;min-width:0}
+.previewtop .sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(62vw,520px)}
+.previewnav{display:flex;gap:8px;flex:0 0 auto}
+.previewwrap{padding:20px;background:#eef2f8;min-height:640px;display:flex;align-items:flex-start;justify-content:center;position:relative;min-width:0;overflow:auto}
+#stage{width:100%;min-width:0;display:flex;justify-content:center;align-items:flex-start}
+.paper{position:relative;background:#fff;box-shadow:0 8px 24px #1c2b441c;width:fit-content;max-width:100%;min-width:0;overflow:hidden}
+.paper canvas{display:block;max-width:100%;height:auto}
+.paper .watercanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.empty{max-width:430px;width:100%;text-align:center;color:var(--muted);padding:55px 20px;margin:auto}
+.empty .big{font-size:48px;margin-bottom:10px}.empty h2{font-size:20px;color:var(--ink);margin-bottom:8px}
+.previewwrap.loading #stage{opacity:.55}
+.info-overlay{position:fixed;inset:0;z-index:9999;background:rgba(15,27,48,.58);display:flex;align-items:center;justify-content:center;padding:20px;padding-top:max(20px,env(safe-area-inset-top));padding-bottom:max(20px,env(safe-area-inset-bottom))}
+.info-dialog{width:min(560px,100%);max-height:min(86vh,760px);overflow:auto;background:#fff;border-radius:18px;box-shadow:0 24px 80px rgba(0,0,0,.25);padding:26px}
+.info-dialog h2{font-size:22px;margin:0 0 8px;color:var(--ink)}
+.info-dialog p{margin:0 0 16px;color:var(--muted);font-size:14px}
+.info-dialog h3{font-size:13px;margin:18px 0 8px;color:#526178;text-transform:uppercase;letter-spacing:.5px}
+.info-dialog ol{margin:0 0 18px;padding-left:21px;color:var(--ink);font-size:14px}
+.info-dialog li{margin:7px 0}
+.info-dialog .info-note{background:#eef8f5;border:1px solid #d5eee5;color:#236e59;border-radius:10px;padding:11px 12px;font-size:12px;margin:14px 0 18px}
+.info-dialog .btn{width:100%}
+@media(max-width:900px){
+ main{grid-template-columns:minmax(0,1fr);max-width:760px;margin:20px auto;gap:18px}
+ .previewwrap{min-height:450px}
+}
+@media(max-width:560px){
+ header{padding:12px 14px}
+ .brand{font-size:18px;gap:9px}
+ .brand .product-subtitle{display:none}
+ .tag{font-size:11px;padding:5px 8px}
+ main{padding:0 12px;margin:14px auto 20px;gap:14px}
+ .panel{border-radius:15px}
+ .panelhead{padding:17px 17px}
+ .controls{padding:17px;gap:16px}
+ .upload{margin:16px 17px 0;padding:18px 12px}
+ .status{padding:0 17px 16px}
+ .previewtop{padding:14px 15px;gap:8px}
+ .previewtop .sub{max-width:54vw;font-size:12px}
+ .previewwrap{padding:12px;min-height:360px}
+ .empty{padding:38px 12px}
+ .two{gap:9px}
+ .btn{padding:11px 12px}
+ .info-overlay{padding:12px}
+ .info-dialog{padding:21px 18px;border-radius:15px;max-height:88vh}
+ .info-dialog h2{font-size:20px}
+}
+@media(max-width:360px){
+ .tag{display:none}
+ .two{grid-template-columns:1fr}
+ .previewwrap{padding:8px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<div class="info-overlay" id="welcomeOverlay" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle" aria-describedby="welcomeDescription">
+ <div class="info-dialog">
+  <h2 id="welcomeTitle">Welcome to PrivyMark</h2>
+  <p id="welcomeDescription">Add a purpose watermark to a PDF before sharing it with an organisation or website.</p>
+  <h3>How to use</h3>
+  <ol>
+   <li>Select a PDF using <b>Choose a PDF or drop it here</b>.</li>
+   <li>Enter the watermark text, for example <b>UNIVERSITY OF COLOMBO REVIEW ONLY</b>.</li>
+   <li>Adjust the layout, font size, rotation, opacity, spacing and colour.</li>
+   <li>Check the document preview, then choose the preferred file-size target.</li>
+   <li>Select <b>Apply watermark &amp; export PDF</b> to save the watermarked copy.</li>
+  </ol>
+  <div class="info-note"><b>Privacy and file size:</b> Your selected PDF is processed in this browser and is not sent to a PDF-processing server. The PDF libraries are loaded from public CDNs, so an internet connection is required. The selected MB value is a target, not a guarantee. Preserving document quality takes priority. Editing a digitally signed PDF can invalidate its existing signatures. Password-protected PDFs are not supported.</div>
+  <button class="btn primary" id="welcomeConfirm" type="button">I understand</button>
+ </div>
+</div>
+
+<header>
+ <div class="brand"><div class="logo" aria-hidden="true">P</div><span class="brand-name">PrivyMark</span><span class="product-subtitle" style="font-size:12px;color:#748198;font-weight:600">PDF Privacy Watermarker</span></div>
+ <div class="tag">● Local processing · No upload</div>
+</header>
+
+<main>
+<section class="panel" aria-labelledby="protectTitle">
+ <div class="panelhead"><h1 id="protectTitle">Protect a document</h1><div class="sub">Add a clear, subtle purpose watermark before sharing.</div></div>
+ <label class="upload" for="file" id="uploadLabel" tabindex="0" role="button" aria-label="Choose a PDF file or drop it here">
+  <span style="font-size:26px" aria-hidden="true">＋</span><strong>Choose a PDF or drop it here</strong>
+ </label>
+ <input id="file" type="file" accept=".pdf,application/pdf">
+ <div class="controls">
+  <div class="field"><label for="wm">Watermark text</label><input id="wm" type="text" maxlength="120" value="UNIVERSITY OF COLOMBO REVIEW ONLY" autocomplete="off"></div>
+  <div class="field"><label for="layout">Layout</label><select id="layout"><option value="tile">Repeated diagonal (tiled)</option><option value="center">Large centered</option><option value="horizontal">Repeated horizontal</option></select></div>
+  <div class="two">
+   <div class="field"><label for="fontSize">Font size</label><select id="fontSize"><option value="10">Small · 10 pt</option><option value="14" selected>Medium · 14 pt</option><option value="20">Large · 20 pt</option><option value="26">Extra large · 26 pt</option></select></div>
+   <div class="field"><label for="angle">Rotation</label><select id="angle"><option value="30">30°</option><option value="45" selected>45°</option><option value="0">0°</option><option value="-30">−30°</option></select></div>
+  </div>
+  <div class="field"><div class="rangehead"><label for="opacity">Opacity</label><span class="value" id="opval">18%</span></div><input id="opacity" type="range" min="5" max="40" value="18"></div>
+  <div class="field"><div class="rangehead"><label for="spacing">Spacing</label><span class="value" id="spval">1.0×</span></div><input id="spacing" type="range" min="6" max="18" value="10"></div>
+  <div class="two">
+   <div class="field"><label for="color">Color</label><select id="color"><option value="#687386">Soft gray</option><option value="#2457d6">Blue</option><option value="#222222">Black</option><option value="#7b3f98">Purple</option></select></div>
+   <div class="field"><label for="pages">Pages</label><select id="pages"><option value="all">All pages</option><option value="first">First page only</option></select></div>
+  </div>
+  <div class="field"><label for="sizeLimit">Preferred maximum file size</label>
+   <select id="sizeLimit">
+    <option value="0">No size limit · Preserve quality</option>
+    <option value="1" selected>Under 1 MB · Quality first</option>
+    <option value="2">Under 2 MB · Quality first</option>
+    <option value="5">Under 5 MB · Quality first</option>
+    <option value="10">Under 10 MB · Quality first</option>
+   </select>
+   <div class="sub">This is a target, not a guaranteed limit. The tool will not silently reduce image quality.</div>
+  </div>
+  <button class="btn primary" id="export" type="button" disabled>Apply watermark &amp; export PDF ↓</button>
+  <button class="btn secondary" id="reset" type="button">Reset watermark settings</button>
+ </div>
+ <div class="status" id="status" role="status" aria-live="polite">Choose a PDF to start. The document is never sent to a server.</div>
+</section>
+
+<section class="panel" aria-labelledby="previewTitle">
+ <div class="previewtop">
+  <div style="min-width:0"><h2 id="previewTitle">Document preview</h2><div class="sub" id="filename">No PDF selected</div></div>
+  <div class="previewnav">
+   <button class="btn secondary" id="prev" type="button" aria-label="Previous page" disabled>←</button>
+   <button class="btn secondary" id="next" type="button" aria-label="Next page" disabled>→</button>
+  </div>
+ </div>
+ <div class="previewwrap" id="previewWrap">
+  <div id="stage">
+   <div class="empty"><div class="big" aria-hidden="true">▤</div><h2>Your PDF preview appears here</h2><p>Open a document, then tune the watermark. Preview updates as you change settings.</p></div>
+  </div>
+ </div>
+ <div class="status" id="pageinfo" aria-live="polite">No pages loaded</div>
+</section>
+</main>
+
+<script>
+(function(){
+'use strict';
+
+const PDFJS_CANDIDATES = [
+ {library:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',worker:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'},
+ {library:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',worker:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'}
+];
+const PDFLIB_CANDIDATES = [
+ 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js',
+ 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js'
+];
+const FONTKIT_CANDIDATES = [
+ 'https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js',
+ 'https://unpkg.com/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js'
+];
+const SINHALA_FONT_URL = 'https://notofonts.github.io/sinhala/fonts/NotoSansSinhala/hinted/ttf/NotoSansSinhala-Bold.ttf';
+const MAX_PREVIEW_PIXELS = 14000000;
+
+const $ = id => document.getElementById(id);
+const state = {
+ fileBytes:null, fileName:'document.pdf', pdfJsDoc:null, currentPage:1, pageCount:0,
+ renderTask:null, renderGeneration:0, loadGeneration:0, loadingTask:null,
+ pdfJsWorkerUrl:null, pdfJsPromise:null, pdfLibPromise:null, fontkitPromise:null,
+ sinhalaFontPromise:null, sinhalaFontBytes:null, previewFontReady:false,
+ pageViewport:null, pageView:null, isExporting:false, lastDownloadUrl:null
+};
+
+function setStatus(message, kind='') {
+ const el=$('status'); el.textContent=message; el.className='status'+(kind?' '+kind:'');
+}
+function setPageInfo(message){$('pageinfo').textContent=message;}
+function setBusyLoading(busy){
+ $('previewWrap').classList.toggle('loading',busy);
+ $('uploadLabel').setAttribute('aria-busy',String(busy));
+}
+function updateLabels(){
+ $('opval').textContent=$('opacity').value+'%';
+ $('spval').textContent=(Number($('spacing').value)/10).toFixed(1)+'×';
+}
+function setExportEnabled(){
+ $('export').disabled=!state.pdfJsDoc||!state.fileBytes||state.isExporting;
+}
+function isSinhala(text){return /[\u0D80-\u0DFF]/u.test(text);}
+function isPasswordError(error){
+ return !!error && (error.name==='PasswordException'||/password|encrypted/i.test(error.message||''));
+}
+function isRenderCancelled(error){
+ return !!error && (error.name==='RenderingCancelledException'||/cancelled/i.test(error.message||''));
+}
+function safeBaseName(name){
+ return (name||'document.pdf').replace(/\.pdf$/i,'').replace(/[<>:"/\\|?*\u0000-\u001F]/g,'_').trim()||'document';
+}
+function loadScript(url, timeoutMs=18000){
+ return new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  let settled=false;
+  const timer=setTimeout(()=>finish(new Error('Timed out loading '+url)),timeoutMs);
+  function finish(error){
+   if(settled)return;settled=true;clearTimeout(timer);
+   script.onload=null;script.onerror=null;
+   if(error){script.remove();reject(error);}else resolve();
+  }
+  script.src=url;script.async=true;
+  script.onload=()=>finish();script.onerror=()=>finish(new Error('Could not load '+url));
+  document.head.appendChild(script);
+ });
+}
+async function ensurePdfJs(){
+ if(window.pdfjsLib){state.pdfJsWorkerUrl=state.pdfJsWorkerUrl||PDFJS_CANDIDATES[0].worker;return window.pdfjsLib;}
+ if(!state.pdfJsPromise){
+  state.pdfJsPromise=(async()=>{
+   let lastError;
+   for(const candidate of PDFJS_CANDIDATES){
+    try{
+     await loadScript(candidate.library);
+     if(!window.pdfjsLib)throw new Error('PDF.js loaded without exposing its API.');
+     state.pdfJsWorkerUrl=candidate.worker;
+     window.pdfjsLib.GlobalWorkerOptions.workerSrc=candidate.worker;
+     return window.pdfjsLib;
+    }catch(error){lastError=error;}
+   }
+   throw new Error('Could not load the PDF preview engine. Check your internet connection or CDN access. '+(lastError?.message||''));
+  })().catch(error=>{state.pdfJsPromise=null;throw error;});
+ }
+ return state.pdfJsPromise;
+}
+async function ensurePdfLib(){
+ if(window.PDFLib)return window.PDFLib;
+ if(!state.pdfLibPromise){
+  state.pdfLibPromise=(async()=>{
+   let lastError;
+   for(const url of PDFLIB_CANDIDATES){
+    try{await loadScript(url);if(!window.PDFLib)throw new Error('pdf-lib loaded without exposing its API.');return window.PDFLib;}
+    catch(error){lastError=error;}
+   }
+   throw new Error('Could not load the PDF export engine. Check your internet connection. '+(lastError?.message||''));
+  })().catch(error=>{state.pdfLibPromise=null;throw error;});
+ }
+ return state.pdfLibPromise;
+}
+async function ensureFontkit(){
+ if(window.fontkit)return window.fontkit;
+ if(!state.fontkitPromise){
+  state.fontkitPromise=(async()=>{
+   let lastError;
+   for(const url of FONTKIT_CANDIDATES){
+    try{await loadScript(url);if(!window.fontkit)throw new Error('Fontkit loaded without exposing its API.');return window.fontkit;}
+    catch(error){lastError=error;}
+   }
+   throw new Error('Could not load Sinhala font support. '+(lastError?.message||''));
+  })().catch(error=>{state.fontkitPromise=null;throw error;});
+ }
+ return state.fontkitPromise;
+}
+async function getSinhalaFontBytes(){
+ if(state.sinhalaFontBytes)return state.sinhalaFontBytes;
+ if(!state.sinhalaFontPromise){
+  state.sinhalaFontPromise=(async()=>{
+   const response=await fetch(SINHALA_FONT_URL,{mode:'cors',cache:'force-cache'});
+   if(!response.ok)throw new Error('Could not download the Sinhala font. Check your internet connection.');
+   const bytes=new Uint8Array(await response.arrayBuffer());
+   if(bytes.length<10000)throw new Error('The Sinhala font download was incomplete.');
+   state.sinhalaFontBytes=bytes;
+   try{
+    const fontFace=new FontFace('PrivyMarkSinhala',bytes);
+    await fontFace.load();document.fonts.add(fontFace);state.previewFontReady=true;
+   }catch(_){/* PDF export can still use the embedded font if browser font loading is unavailable. */}
+   return bytes;
+  })().catch(error=>{state.sinhalaFontPromise=null;throw error;});
+ }
+ return state.sinhalaFontPromise;
+}
+function currentSettings(){
+ return {
+  text:$('wm').value.trim(),layout:$('layout').value,fontSize:Number($('fontSize').value),
+  angle:Number($('angle').value),opacity:Number($('opacity').value)/100,
+  spacing:Number($('spacing').value)/10,color:$('color').value
+ };
+}
+function hexToRgb(hex){
+ const m=/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
+ if(!m)throw new Error('Please choose a valid watermark colour.');
+ return m.slice(1).map(v=>parseInt(v,16)/255);
+}
+function buildPlacements(width,height,textWidth,settings){
+ const result=[];
+ const angle=settings.layout==='horizontal'?0:settings.angle;
+ if(settings.layout==='center'){
+  result.push({x:(width-textWidth)/2,y:(height-settings.fontSize)/2,angle});
+  return result;
+ }
+ const gapX=settings.layout==='horizontal'?Math.max(90,settings.fontSize*5):Math.max(110,settings.fontSize*5.5);
+ const gapY=Math.max(62,settings.fontSize*4.8)*settings.spacing;
+ const stepX=Math.max(settings.layout==='horizontal'?textWidth+gapX:textWidth+gapX,145)*settings.spacing;
+ const startX=-stepX*.65,endX=width+stepX*.65;
+ const startY=-gapY*.65,endY=height+gapY*.65;
+ for(let y=startY;y<=endY;y+=gapY){
+  for(let x=startX;x<=endX;x+=stepX){
+   result.push({x,y,angle});
+   if(result.length>900)throw new Error('This watermark creates too many repeated marks. Increase spacing or use a smaller font.');
+  }
+ }
+ return result;
+}
+function drawPreviewWatermark(){
+ const overlay=$('watermarkCanvas');
+ if(!overlay||!state.pageViewport||!state.pageView)return;
+ const ctx=overlay.getContext('2d');
+ ctx.clearRect(0,0,overlay.width,overlay.height);
+ const settings=currentSettings();
+ if(!settings.text)return;
+ const viewport=state.pageViewport,view=state.pageView;
+ const pageWidth=view[2]-view[0],pageHeight=view[3]-view[1];
+ const scale=viewport.scale;
+ ctx.save();ctx.globalAlpha=settings.opacity;ctx.fillStyle=settings.color;
+ const fontFamily=isSinhala(settings.text)&&state.previewFontReady?'"PrivyMarkSinhala", sans-serif':'Arial, sans-serif';
+ ctx.font='700 '+(settings.fontSize*scale)+'px '+fontFamily;
+ const textWidth=ctx.measureText(settings.text).width/scale;
+ const placements=buildPlacements(pageWidth,pageHeight,textWidth,settings);
+ for(const item of placements){
+  const point=viewport.convertToViewportPoint(item.x+view[0],item.y+view[1]);
+  const rad=item.angle*Math.PI/180;
+  const next=viewport.convertToViewportPoint(item.x+view[0]+Math.cos(rad),item.y+view[1]+Math.sin(rad));
+  const canvasAngle=Math.atan2(next[1]-point[1],next[0]-point[0]);
+  ctx.save();ctx.translate(point[0],point[1]);ctx.rotate(canvasAngle);
+  ctx.fillText(settings.text,0,0);ctx.restore();
+ }
+ ctx.restore();
+}
+async function refreshWatermarkPreview(){
+ updateLabels();
+ const settings=currentSettings();
+ try{
+  if(settings.text&&isSinhala(settings.text)&&!state.previewFontReady)await getSinhalaFontBytes();
+  drawPreviewWatermark();
+ }catch(error){
+  setStatus(error?.message||'Could not update the watermark preview.','error');
+ }
+}
+async function renderPage(pageNumber){
+ if(!state.pdfJsDoc)return;
+ const generation=++state.renderGeneration;
+ if(state.renderTask){try{state.renderTask.cancel();}catch(_){}state.renderTask=null;}
+ setBusyLoading(true);
+ const page=await state.pdfJsDoc.getPage(pageNumber);
+ if(generation!==state.renderGeneration)return;
+ const baseViewport=page.getViewport({scale:1});
+ const previewWidth=Math.max(220,$('previewWrap').clientWidth-24);
+ const widthScale=previewWidth/baseViewport.width;
+ const pixelScale=Math.sqrt(MAX_PREVIEW_PIXELS/(baseViewport.width*baseViewport.height));
+ const scale=Math.max(.2,Math.min(1.35,widthScale,pixelScale));
+ const viewport=page.getViewport({scale});
+ const canvas=document.createElement('canvas');
+ canvas.width=Math.max(1,Math.floor(viewport.width));canvas.height=Math.max(1,Math.floor(viewport.height));
+ canvas.setAttribute('aria-label','PDF page '+pageNumber);
+ const ctx=canvas.getContext('2d',{alpha:false});
+ if(!ctx)throw new Error('Your browser could not create a PDF preview canvas.');
+ ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);
+ const overlay=document.createElement('canvas');
+ overlay.className='watercanvas';overlay.id='watermarkCanvas';overlay.width=canvas.width;overlay.height=canvas.height;
+ const paper=document.createElement('div');paper.className='paper';paper.style.width=viewport.width+'px';
+ paper.append(canvas,overlay);
+ $('stage').replaceChildren(paper);
+ state.pageViewport=viewport;state.pageView=page.view;
+ const task=page.render({canvasContext:ctx,viewport,background:'rgb(255,255,255)'});
+ state.renderTask=task;
+ try{await task.promise;}
+ catch(error){if(isRenderCancelled(error)||generation!==state.renderGeneration)return;throw error;}
+ if(generation!==state.renderGeneration)return;
+ state.renderTask=null;
+ drawPreviewWatermark();
+ setBusyLoading(false);
+ setPageInfo('Page '+pageNumber+' of '+state.pageCount);
+ $('prev').disabled=pageNumber<=1;$('next').disabled=pageNumber>=state.pageCount;
+}
+function showEmptyPreview(message='Open a document, then tune the watermark. Preview updates as you change settings.'){
+ $('stage').innerHTML='<div class="empty"><div class="big" aria-hidden="true">▤</div><h2>Your PDF preview appears here</h2><p></p></div>';
+ $('stage').querySelector('p').textContent=message;
+ state.pageViewport=null;state.pageView=null;
+ setPageInfo('No pages loaded');$('prev').disabled=true;$('next').disabled=true;
+}
+async function disposeCurrentDocument(){
+ if(state.renderTask){try{state.renderTask.cancel();}catch(_){}state.renderTask=null;}
+ if(state.loadingTask){try{await state.loadingTask.destroy();}catch(_){}state.loadingTask=null;}
+ if(state.pdfJsDoc){try{await state.pdfJsDoc.destroy();}catch(_){}state.pdfJsDoc=null;}
+ state.renderGeneration++;state.fileBytes=null;state.pageCount=0;state.currentPage=1;
+ state.pageViewport=null;state.pageView=null;setExportEnabled();
+}
+async function openPdfWithWorkerFallback(pdfjs,bytes){
+ const preferred=state.pdfJsWorkerUrl||PDFJS_CANDIDATES[0].worker;
+ const workers=[preferred,...PDFJS_CANDIDATES.map(item=>item.worker).filter(url=>url!==preferred)];
+ let lastError;
+ for(let index=0;index<workers.length;index++){
+  pdfjs.GlobalWorkerOptions.workerSrc=workers[index];
+  const task=pdfjs.getDocument({data:new Uint8Array(bytes.slice(0)),isEvalSupported:false,useWorkerFetch:false});
+  state.loadingTask=task;
+  try{
+   const doc=await task.promise;
+   state.loadingTask=null;
+   return doc;
+  }catch(error){
+   lastError=error;
+   try{await task.destroy();}catch(_){}
+   state.loadingTask=null;
+   const workerFailure=/worker|fake worker|workerSrc|worker message|importScripts|worker script/i.test(error?.message||'');
+   if(!workerFailure||index===workers.length-1)throw error;
+  }
+ }
+ throw lastError||new Error('The PDF preview worker could not start.');
+}
+async function loadPdfFile(file){
+ if(!file)return;
+ const generation=++state.loadGeneration;
+ await disposeCurrentDocument();
+ $('filename').textContent='Loading '+file.name+'…';
+ setStatus('Opening PDF… Loading the PDF engine, then reading your file.');
+ showEmptyPreview('Your PDF is being opened. Large documents may take a little longer.');
+ setBusyLoading(true);
+ if(!(file.type==='application/pdf'||file.name.toLowerCase().endsWith('.pdf'))){
+  setBusyLoading(false);$('filename').textContent='No PDF selected';setStatus('Please choose a PDF file.','error');return;
+ }
+ try{
+  const pdfjs=await ensurePdfJs();
+  if(generation!==state.loadGeneration)return;
+  const bytes=await file.arrayBuffer();
+  if(generation!==state.loadGeneration)return;
+  if(bytes.byteLength<8)throw new Error('The selected file is empty or too small to be a PDF.');
+  const header=new TextDecoder().decode(new Uint8Array(bytes,0,Math.min(1024,bytes.byteLength)));
+  if(!header.includes('%PDF-'))throw new Error('This file does not contain a valid PDF header.');
+  const doc=await openPdfWithWorkerFallback(pdfjs,bytes);
+  if(generation!==state.loadGeneration){try{await doc.destroy();}catch(_){}return;}
+  state.pdfJsDoc=doc;state.loadingTask=null;state.fileBytes=bytes;state.fileName=file.name;
+  state.pageCount=doc.numPages;state.currentPage=1;
+  $('filename').textContent=file.name+' · '+doc.numPages+' page(s)';
+  await renderPage(1);
+  if(generation!==state.loadGeneration)return;
+  setStatus('PDF loaded successfully · '+formatBytes(file.size)+' · Ready to watermark.','success');
+  setExportEnabled();
+ }catch(error){
+  if(generation!==state.loadGeneration)return;
+  await disposeCurrentDocument();setBusyLoading(false);
+  $('filename').textContent='No PDF loaded';showEmptyPreview();
+  if(isPasswordError(error))setStatus('This PDF is password-protected. Remove its password in a trusted PDF app, then open it again.','error');
+  else setStatus('Could not open this PDF: '+(error?.message||'Unknown error')+'. Try another PDF or check your internet connection.','error');
+  console.error('PrivyMark PDF load error:',error);
+ }
+}
+function formatBytes(bytes){
+ if(bytes<1024)return bytes+' B';
+ if(bytes<1024*1024)return (bytes/1024).toFixed(1)+' KB';
+ return (bytes/(1024*1024)).toFixed(2)+' MB';
+}
+async function changePage(delta){
+ if(!state.pdfJsDoc)return;
+ const target=Math.min(state.pageCount,Math.max(1,state.currentPage+delta));
+ if(target===state.currentPage)return;
+ state.currentPage=target;
+ try{await renderPage(target);}
+ catch(error){setBusyLoading(false);setStatus('Could not render this page: '+(error?.message||'Unknown error'),'error');}
+}
+async function loadExportFont(pdfDoc,text){
+ const PDFLib=window.PDFLib;
+ if(isSinhala(text)){
+  const [fontkit,fontBytes]=await Promise.all([ensureFontkit(),getSinhalaFontBytes()]);
+  pdfDoc.registerFontkit(fontkit);
+  const font=await pdfDoc.embedFont(fontBytes,{subset:true});
+  try{font.encodeText(text);}catch(error){throw new Error('The Sinhala font could not encode one or more characters in your watermark.');}
+  return font;
+ }
+ const font=await pdfDoc.embedFont(PDFLib.StandardFonts.HelveticaBold);
+ try{font.encodeText(text);}catch(error){throw new Error('This watermark contains characters that the built-in PDF font cannot display. Try English/Latin text or Sinhala text.');}
+ return font;
+}
+function addWatermarkToPage(page,font,settings,PDFLib){
+ const {width,height}=page.getSize();
+ const textWidth=font.widthOfTextAtSize(settings.text,settings.fontSize);
+ const placements=buildPlacements(width,height,textWidth,settings);
+ const rgb=hexToRgb(settings.color);
+ const rotation=PDFLib.degrees;
+ for(const item of placements){
+  page.drawText(settings.text,{
+   x:item.x,y:item.y,font,size:settings.fontSize,rotate:rotation(item.angle),
+   color:PDFLib.rgb(rgb[0],rgb[1],rgb[2]),opacity:settings.opacity
+  });
+ }
+}
+async function exportPdf(){
+ if(!state.fileBytes||!state.pdfJsDoc||state.isExporting)return;
+ const settings=currentSettings();
+ if(!settings.text){setStatus('Enter watermark text before exporting.','error');$('wm').focus();return;}
+ const btn=$('export');state.isExporting=true;setExportEnabled();
+ const originalLabel=btn.textContent;btn.textContent='Preparing export…';
+ try{
+  const PDFLib=await ensurePdfLib();
+  const pdfDoc=await PDFLib.PDFDocument.load(state.fileBytes.slice(0),{updateMetadata:false});
+  const font=await loadExportFont(pdfDoc,settings.text);
+  const pages=pdfDoc.getPages();
+  const count=$('pages').value==='first'?Math.min(1,pages.length):pages.length;
+  for(let i=0;i<count;i++){
+   addWatermarkToPage(pages[i],font,settings,PDFLib);
+   if(i===0||((i+1)%5===0))setStatus('Applying watermark… Page '+(i+1)+' of '+count+'.');
+  }
+  setStatus('Building your watermarked PDF…');
+  const output=await pdfDoc.save({useObjectStreams:true,addDefaultPage:false});
+  const blob=new Blob([output],{type:'application/pdf'});
+  const size=blob.size,limitMb=Number($('sizeLimit').value);
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');
+  link.href=url;link.download=safeBaseName(state.fileName)+'_watermarked.pdf';
+  link.style.display='none';document.body.appendChild(link);link.click();link.remove();
+  if(state.lastDownloadUrl)URL.revokeObjectURL(state.lastDownloadUrl);
+  state.lastDownloadUrl=url;
+  setStatus('Export complete · '+formatBytes(size)+' · '+(limitMb===0?'No size target selected':(size<limitMb*1024*1024?'Within '+limitMb+' MB target':'Above '+limitMb+' MB target'))+'. Original image quality was preserved.','success');
+  if(limitMb>0&&size>=limitMb*1024*1024){
+   window.setTimeout(()=>alert('Your exported PDF is '+formatBytes(size)+', above the selected '+limitMb+' MB target. The tool preserved the original images. Further reduction would require image compression and may reduce quality.'),250);
+  }
+  window.setTimeout(()=>{URL.revokeObjectURL(url);if(state.lastDownloadUrl===url)state.lastDownloadUrl=null;},60000);
+ }catch(error){
+  let message=error?.message||'Unknown error';
+  if(/encrypted|password/i.test(message))message='This PDF is password-protected or encrypted. Password-protected PDFs cannot be exported by this tool.';
+  setStatus('Export failed: '+message,'error');console.error('PrivyMark PDF export error:',error);
+ }finally{
+  state.isExporting=false;btn.textContent=originalLabel;setExportEnabled();
+ }
+}
+function resetSettings(){
+ $('wm').value='DOCUMENT REVIEW ONLY';$('layout').value='tile';$('fontSize').value='14';
+ $('angle').value='45';$('opacity').value='18';$('spacing').value='10';
+ $('color').value='#687386';$('pages').value='all';$('sizeLimit').value='1';
+ refreshWatermarkPreview();
+}
+function setUpWelcomeDialog(){
+ const overlay=$('welcomeOverlay'),button=$('welcomeConfirm'),focusTarget=$('uploadLabel');
+ const close=()=>{overlay.style.display='none';document.body.style.overflow='';focusTarget.focus();};
+ document.body.style.overflow='hidden';
+ button.addEventListener('click',close);
+ overlay.addEventListener('keydown',event=>{
+  if(event.key==='Escape'){close();return;}
+  if(event.key==='Tab'){
+   const focusable=Array.from(overlay.querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')).filter(el=>!el.disabled);
+   if(!focusable.length)return;
+   const first=focusable[0],last=focusable[focusable.length-1];
+   if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+   else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+  }
+ });
+ button.focus();
+}
+function setupFileInput(){
+ const input=$('file'),label=$('uploadLabel');
+ input.addEventListener('change',async event=>{
+  const file=event.target.files?.[0];
+  if(file)await loadPdfFile(file);
+  input.value='';
+ });
+ label.addEventListener('keydown',event=>{
+  if(event.key==='Enter'||event.key===' '){event.preventDefault();input.click();}
+ });
+ label.addEventListener('dragover',event=>{event.preventDefault();label.classList.add('dragover');});
+ label.addEventListener('dragleave',()=>label.classList.remove('dragover'));
+ label.addEventListener('drop',async event=>{
+  event.preventDefault();label.classList.remove('dragover');
+  const file=event.dataTransfer?.files?.[0];
+  if(file)await loadPdfFile(file);
+ });
+}
+function setupControls(){
+ const textAndRanges=['wm','opacity','spacing'];
+ textAndRanges.forEach(id=>$(id).addEventListener('input',refreshWatermarkPreview));
+ ['layout','fontSize','angle','color','pages','sizeLimit'].forEach(id=>{
+  $(id).addEventListener('change',refreshWatermarkPreview);
+ });
+ $('prev').addEventListener('click',()=>changePage(-1));
+ $('next').addEventListener('click',()=>changePage(1));
+ $('export').addEventListener('click',exportPdf);
+ $('reset').addEventListener('click',resetSettings);
+}
+function setupResizeObserver(){
+ let timeout;
+ if('ResizeObserver' in window){
+  const observer=new ResizeObserver(()=>{
+   if(!state.pdfJsDoc)return;
+   clearTimeout(timeout);timeout=setTimeout(()=>renderPage(state.currentPage).catch(error=>console.error(error)),120);
+  });
+  observer.observe($('previewWrap'));
+ }else{
+  window.addEventListener('resize',()=>{
+   if(!state.pdfJsDoc)return;
+   clearTimeout(timeout);timeout=setTimeout(()=>renderPage(state.currentPage).catch(error=>console.error(error)),180);
+  },{passive:true});
+ }
+}
+function init(){
+ setUpWelcomeDialog();setupFileInput();setupControls();setupResizeObserver();updateLabels();setExportEnabled();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});
+else init();
+})();
+</script>
+</body>
+</html>
