@@ -3,9 +3,6 @@
 **Private PDF Watermarker**  
 A lightweight, browser-based tool for adding purpose watermarks to PDF documents before sharing them.
 
-> **GitHub repository description**  
-> Private, browser-based PDF watermarking. Add repeated purpose watermarks, preview pages, and export PDFs locally without uploading document files to a processing server.
-
 ## Features
 
 - Open PDF files from your device or drag and drop them into the app.
@@ -16,27 +13,6 @@ A lightweight, browser-based tool for adding purpose watermarks to PDF documents
 - Apply the watermark to all pages or only the first page.
 - Export a separate watermarked PDF while keeping the original file unchanged.
 - Choose a preferred output-size target (1 MB, 2 MB, 5 MB, 10 MB, or no target).
-
-## Use the hosted app
-
-After GitHub Pages is enabled, open the published Pages URL shown in your repository's **Settings → Pages** section.
-
-## Deploy on GitHub Pages
-
-This is a static website. It does not require Node.js, a build step, or a backend server.
-
-1. Create a new GitHub repository, for example `privymark-pdf-watermarker`.
-2. Upload the files in this package to the **root** of the repository:
-   - `index.html`
-   - `README.md`
-   - `.nojekyll`
-3. Commit the files to the `main` branch.
-4. In the repository, open **Settings → Pages**.
-5. Under **Build and deployment**, select **Deploy from a branch**.
-6. Select branch **main** and folder **/(root)**, then click **Save**.
-7. Wait for the Pages deployment to finish. The published URL will appear in the Pages settings.
-
-Official guide: https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site
 
 ## Privacy and external resources
 
